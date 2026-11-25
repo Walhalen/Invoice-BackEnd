@@ -22,6 +22,86 @@ namespace Domain.Migrations
 
             SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
 
+            modelBuilder.Entity("Domain.CreditNote", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<decimal>("GrossAmount")
+                        .HasColumnType("decimal(11,2)");
+
+                    b.Property<int>("InvoiceId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("IssueDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<decimal>("NetAmount")
+                        .HasColumnType("decimal(11,2)");
+
+                    b.Property<string>("Note")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Number")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("Reason")
+                        .HasColumnType("int");
+
+                    b.Property<int>("SupplierId")
+                        .HasColumnType("int");
+
+                    b.Property<decimal>("VatAmount")
+                        .HasColumnType("decimal(11,2)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("InvoiceId");
+
+                    b.HasIndex("SupplierId");
+
+                    b.ToTable("CreditNotes");
+                });
+
+            modelBuilder.Entity("Domain.CreditNoteItem", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("CreditNoteId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("InvoiceItemId")
+                        .HasColumnType("int");
+
+                    b.Property<decimal>("Quantity")
+                        .HasColumnType("decimal(5,0)");
+
+                    b.Property<decimal>("UnitPrice")
+                        .HasColumnType("decimal(9,2)");
+
+                    b.Property<decimal>("VatRate")
+                        .HasColumnType("decimal(2,0)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CreditNoteId");
+
+                    b.HasIndex("InvoiceItemId");
+
+                    b.ToTable("CreditNoteItems");
+                });
+
             modelBuilder.Entity("Domain.Features.Products.Entity.Product", b =>
                 {
                     b.Property<int>("Id")
@@ -69,7 +149,7 @@ namespace Domain.Migrations
 
                     b.HasIndex("SupplierId");
 
-                    b.ToTable("Products", (string)null);
+                    b.ToTable("Products");
                 });
 
             modelBuilder.Entity("Domain.Invoice", b =>
@@ -138,7 +218,7 @@ namespace Domain.Migrations
 
                     b.HasIndex("SupplierId");
 
-                    b.ToTable("Invoices", (string)null);
+                    b.ToTable("Invoices");
                 });
 
             modelBuilder.Entity("Domain.InvoiceItem", b =>
@@ -205,7 +285,7 @@ namespace Domain.Migrations
 
                     b.HasIndex("ProductId");
 
-                    b.ToTable("InvoiceItems", (string)null);
+                    b.ToTable("InvoiceItems");
                 });
 
             modelBuilder.Entity("Domain.StockMovement", b =>
@@ -221,6 +301,9 @@ namespace Domain.Migrations
 
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("datetime2");
+
+                    b.Property<int?>("CreditNoteItemId")
+                        .HasColumnType("int");
 
                     b.Property<int?>("InvoiceItemId")
                         .HasColumnType("int");
@@ -242,11 +325,13 @@ namespace Domain.Migrations
 
                     b.HasKey("Id");
 
+                    b.HasIndex("CreditNoteItemId");
+
                     b.HasIndex("InvoiceItemId");
 
                     b.HasIndex("ProductId");
 
-                    b.ToTable("StockMovements", (string)null);
+                    b.ToTable("StockMovements");
                 });
 
             modelBuilder.Entity("Domain.Supplier", b =>
@@ -285,7 +370,45 @@ namespace Domain.Migrations
 
                     b.HasKey("Id");
 
-                    b.ToTable("Suppliers", (string)null);
+                    b.ToTable("Suppliers");
+                });
+
+            modelBuilder.Entity("Domain.CreditNote", b =>
+                {
+                    b.HasOne("Domain.Invoice", "Invoice")
+                        .WithMany()
+                        .HasForeignKey("InvoiceId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("Domain.Supplier", "Supplier")
+                        .WithMany()
+                        .HasForeignKey("SupplierId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Invoice");
+
+                    b.Navigation("Supplier");
+                });
+
+            modelBuilder.Entity("Domain.CreditNoteItem", b =>
+                {
+                    b.HasOne("Domain.CreditNote", "CreditNote")
+                        .WithMany("Items")
+                        .HasForeignKey("CreditNoteId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("Domain.InvoiceItem", "InvoiceItem")
+                        .WithMany()
+                        .HasForeignKey("InvoiceItemId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("CreditNote");
+
+                    b.Navigation("InvoiceItem");
                 });
 
             modelBuilder.Entity("Domain.Features.Products.Entity.Product", b =>
@@ -318,15 +441,21 @@ namespace Domain.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
-                    b.HasOne("Domain.Features.Products.Entity.Product", null)
+                    b.HasOne("Domain.Features.Products.Entity.Product", "Product")
                         .WithMany("InvoiceItems")
                         .HasForeignKey("ProductId");
 
                     b.Navigation("Invoice");
+
+                    b.Navigation("Product");
                 });
 
             modelBuilder.Entity("Domain.StockMovement", b =>
                 {
+                    b.HasOne("Domain.CreditNoteItem", "CreditNoteItem")
+                        .WithMany()
+                        .HasForeignKey("CreditNoteItemId");
+
                     b.HasOne("Domain.InvoiceItem", "InvoiceItem")
                         .WithMany()
                         .HasForeignKey("InvoiceItemId");
@@ -337,9 +466,16 @@ namespace Domain.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
+                    b.Navigation("CreditNoteItem");
+
                     b.Navigation("InvoiceItem");
 
                     b.Navigation("Product");
+                });
+
+            modelBuilder.Entity("Domain.CreditNote", b =>
+                {
+                    b.Navigation("Items");
                 });
 
             modelBuilder.Entity("Domain.Features.Products.Entity.Product", b =>

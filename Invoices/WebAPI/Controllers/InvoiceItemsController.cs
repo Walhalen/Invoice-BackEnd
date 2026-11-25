@@ -1,7 +1,7 @@
+using Domain.Features.CreditNotes.DtoS;
+using Domain.Features.CreditNotes.Handlers.GetHandlers.GetReturnableItemsByInvoiceId;
 using Domain.Features.IncomingInvoices.Dtos;
-using Domain.Features.InvoiceItems.Dtos;
 using Domain.Features.InvoiceItems.Handlers.GetHandlers.GetInvoiceItemsByInvoiceId;
-using Domain.Features.InvoiceItems.Handlers.GetHandlers.GetInvoiceItemsByProductId;
 using MediatR;
 using Microsoft.AspNetCore.Mvc;
 
@@ -25,10 +25,10 @@ public class InvoiceItemsController : ControllerBase
         return Ok(items);
     }
 
-    [HttpGet("byProduct/{productId:int}")]
-    public async Task<ActionResult<List<ReturnableInvoiceItemDto>>> GetByProductId(int productId)
+    [HttpGet("returnable/{invoiceId:int}")]
+    public async Task<ActionResult<List<ReturnableInvoiceLineDto>>> GetReturnableByInvoiceId(int invoiceId)
     {
-        var items = await _mediator.Send(new GetInvoiceItemsByProductIdRequest(productId));
+        var items = await _mediator.Send(new GetReturnableItemsByInvoiceIdRequest(invoiceId));
         return Ok(items);
     }
 }

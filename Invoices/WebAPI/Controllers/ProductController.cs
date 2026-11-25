@@ -1,6 +1,5 @@
 using Domain.Features.Products.DtoS;
 using Domain.Features.Products.Handlers.PostHandlers.CorrectProductQuantityHandler;
-using Domain.Features.Products.Handlers.PostHandlers.ReturnInvoiceItemsHandler;
 using MediatR;
 using Microsoft.AspNetCore.Mvc;
 using WebAPI.Handlers.GetHandlers;
@@ -29,24 +28,6 @@ public class ProductController : ControllerBase
     public async Task<IActionResult> CorrectQuantity(int id, [FromBody] CorrectProductQuantityDto dto)
     {
         var result = await _mediator.Send(new CorrectProductQuantityRequest(id, dto.Reason, dto.Quantity, dto.Note));
-
-        if (!result.Found)
-        {
-            return NotFound();
-        }
-
-        if (!result.Success)
-        {
-            return BadRequest(result.Error);
-        }
-
-        return Ok(new { quantityOnHand = result.QuantityOnHand });
-    }
-
-    [HttpPost("{id:int}/return")]
-    public async Task<IActionResult> ReturnInvoiceItems(int id, [FromBody] ReturnInvoiceItemsDto dto)
-    {
-        var result = await _mediator.Send(new ReturnInvoiceItemsRequest(id, dto.InvoiceItemIds, dto.Note));
 
         if (!result.Found)
         {

@@ -1,6 +1,7 @@
 using System.Text;
 using Anthropic;
 using Domain;
+using Domain.Features.CreditNotes;
 using Domain.Features.IncomingInvoices;
 using Microsoft.EntityFrameworkCore;
 
@@ -18,6 +19,7 @@ builder.Services.AddDbContext<AppDbContext>(options =>
 builder.Services.AddMediatR(cfg => cfg.RegisterServicesFromAssemblies(typeof(Program).Assembly, typeof(AppDbContext).Assembly));
 
 builder.Services.AddIncomingInvoiceParsers();
+builder.Services.AddCreditNoteParsers();
 
 builder.Services.AddSingleton(_ => new AnthropicClient
 {

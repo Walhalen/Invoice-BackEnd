@@ -41,11 +41,16 @@ public class StockMovement
     public DateTime CreatedAt { get; set; }
 
     // Populated only when Reason == Purchase: which invoice line brought this
-    // stock in. Null for Sale/Adjustment/Return/WriteOff — those have no
-    // invoice to point to (Sale will eventually point to a future
-    // RepairJob/SaleId FK instead, once that module exists).
+    // stock in. Null for Sale/Adjustment/Return/WriteOff (Sale will eventually
+    // point to a future RepairJob/SaleId FK instead, once that module exists).
     public int? InvoiceItemId { get; set; }
     public InvoiceItem? InvoiceItem { get; set; }
+
+    // Populated only when Reason == Return: which credit-note line sent this
+    // stock back to the supplier. The original Purchase movement's
+    // InvoiceItemId above is never touched when a return happens later.
+    public int? CreditNoteItemId { get; set; }
+    public CreditNoteItem? CreditNoteItem { get; set; }
 
     // Running stock balance immediately after this movement. Denormalized on
     // purpose: without it, "what was the stock level on 2026-05-01" requires
