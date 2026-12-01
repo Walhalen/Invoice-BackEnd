@@ -1,4 +1,6 @@
 using Domain.Features.Products.DtoS;
+using Domain.Features.Products.Handlers.GetHandlers.GetProductByIdHandler;
+using Domain.Features.Products.Handlers.GetHandlers.GetProductStockMovementsHandler;
 using Domain.Features.Products.Handlers.PostHandlers.CorrectProductQuantityHandler;
 using MediatR;
 using Microsoft.AspNetCore.Mvc;
@@ -22,6 +24,25 @@ public class ProductController : ControllerBase
     public async Task<ActionResult<List<ProductListItemDto>>> GetProducts()
     {
         return await _mediator.Send(new GetProductsRequest());
+    }
+
+    [HttpGet("{id:int}")]
+    public async Task<ActionResult<ProductDetailDto>> GetById(int id)
+    {
+        var product = await _mediator.Send(new GetProductByIdRequest(id));
+        if (product is null)
+        {
+            return NotFound();
+        }
+
+        return Ok(product);
+    }
+
+    [HttpGet("{id:int}/movements")]
+    public async Task<ActionResult<List<ProductStockMovementDto>>> GetMovements(int id)
+    {
+        var movements = await _mediator.Send(new GetProductStockMovementsRequest(id));
+        return Ok(movements);
     }
 
     [HttpPost("{id:int}/correction")]

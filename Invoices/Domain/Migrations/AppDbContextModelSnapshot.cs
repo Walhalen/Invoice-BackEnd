@@ -22,6 +22,56 @@ namespace Domain.Migrations
 
             SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
 
+            modelBuilder.Entity("Domain.CompanyProfile", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Address")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("BankBic")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("BankIban")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("BankName")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("City")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Eik")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Mol")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("NextInvoiceNumber")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("VatNumber")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("CompanyProfiles");
+                });
+
             modelBuilder.Entity("Domain.CreditNote", b =>
                 {
                     b.Property<int>("Id")
@@ -100,6 +150,44 @@ namespace Domain.Migrations
                     b.HasIndex("InvoiceItemId");
 
                     b.ToTable("CreditNoteItems");
+                });
+
+            modelBuilder.Entity("Domain.Customer", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Address")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("City")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Eik")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Mol")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("VatNumber")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("Customers");
                 });
 
             modelBuilder.Entity("Domain.Features.Products.Entity.Product", b =>
@@ -288,6 +376,100 @@ namespace Domain.Migrations
                     b.ToTable("InvoiceItems");
                 });
 
+            modelBuilder.Entity("Domain.OutgoingInvoice", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("CustomerId")
+                        .HasColumnType("int");
+
+                    b.Property<decimal>("GrossAmount")
+                        .HasColumnType("decimal(11,2)");
+
+                    b.Property<DateTime>("IssueDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("LegalBasis")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<decimal>("NetAmount")
+                        .HasColumnType("decimal(11,2)");
+
+                    b.Property<string>("Number")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("PaymentMethod")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("PlaceOfTransaction")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime>("TaxEventDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<decimal>("VatAmount")
+                        .HasColumnType("decimal(11,2)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CustomerId");
+
+                    b.ToTable("OutgoingInvoices");
+                });
+
+            modelBuilder.Entity("Domain.OutgoingInvoiceItem", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Description")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("LineNumber")
+                        .HasColumnType("int");
+
+                    b.Property<int>("OutgoingInvoiceId")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("ProductId")
+                        .HasColumnType("int");
+
+                    b.Property<decimal>("Quantity")
+                        .HasColumnType("decimal(9,2)");
+
+                    b.Property<string>("Unit")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<decimal>("UnitPrice")
+                        .HasColumnType("decimal(9,2)");
+
+                    b.Property<decimal>("VatRate")
+                        .HasColumnType("decimal(2,0)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("OutgoingInvoiceId");
+
+                    b.HasIndex("ProductId");
+
+                    b.ToTable("OutgoingInvoiceItems");
+                });
+
             modelBuilder.Entity("Domain.StockMovement", b =>
                 {
                     b.Property<int>("Id")
@@ -314,6 +496,9 @@ namespace Domain.Migrations
                     b.Property<string>("Note")
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<int?>("OutgoingInvoiceItemId")
+                        .HasColumnType("int");
+
                     b.Property<int>("ProductId")
                         .HasColumnType("int");
 
@@ -328,6 +513,8 @@ namespace Domain.Migrations
                     b.HasIndex("CreditNoteItemId");
 
                     b.HasIndex("InvoiceItemId");
+
+                    b.HasIndex("OutgoingInvoiceItemId");
 
                     b.HasIndex("ProductId");
 
@@ -450,6 +637,34 @@ namespace Domain.Migrations
                     b.Navigation("Product");
                 });
 
+            modelBuilder.Entity("Domain.OutgoingInvoice", b =>
+                {
+                    b.HasOne("Domain.Customer", "Customer")
+                        .WithMany("OutgoingInvoices")
+                        .HasForeignKey("CustomerId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Customer");
+                });
+
+            modelBuilder.Entity("Domain.OutgoingInvoiceItem", b =>
+                {
+                    b.HasOne("Domain.OutgoingInvoice", "OutgoingInvoice")
+                        .WithMany("Items")
+                        .HasForeignKey("OutgoingInvoiceId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("Domain.Features.Products.Entity.Product", "Product")
+                        .WithMany()
+                        .HasForeignKey("ProductId");
+
+                    b.Navigation("OutgoingInvoice");
+
+                    b.Navigation("Product");
+                });
+
             modelBuilder.Entity("Domain.StockMovement", b =>
                 {
                     b.HasOne("Domain.CreditNoteItem", "CreditNoteItem")
@@ -459,6 +674,10 @@ namespace Domain.Migrations
                     b.HasOne("Domain.InvoiceItem", "InvoiceItem")
                         .WithMany()
                         .HasForeignKey("InvoiceItemId");
+
+                    b.HasOne("Domain.OutgoingInvoiceItem", "OutgoingInvoiceItem")
+                        .WithMany()
+                        .HasForeignKey("OutgoingInvoiceItemId");
 
                     b.HasOne("Domain.Features.Products.Entity.Product", "Product")
                         .WithMany("StockMovements")
@@ -470,12 +689,19 @@ namespace Domain.Migrations
 
                     b.Navigation("InvoiceItem");
 
+                    b.Navigation("OutgoingInvoiceItem");
+
                     b.Navigation("Product");
                 });
 
             modelBuilder.Entity("Domain.CreditNote", b =>
                 {
                     b.Navigation("Items");
+                });
+
+            modelBuilder.Entity("Domain.Customer", b =>
+                {
+                    b.Navigation("OutgoingInvoices");
                 });
 
             modelBuilder.Entity("Domain.Features.Products.Entity.Product", b =>
@@ -486,6 +712,11 @@ namespace Domain.Migrations
                 });
 
             modelBuilder.Entity("Domain.Invoice", b =>
+                {
+                    b.Navigation("Items");
+                });
+
+            modelBuilder.Entity("Domain.OutgoingInvoice", b =>
                 {
                     b.Navigation("Items");
                 });

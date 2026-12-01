@@ -4,8 +4,10 @@ using Domain;
 using Domain.Features.CreditNotes;
 using Domain.Features.IncomingInvoices;
 using Microsoft.EntityFrameworkCore;
+using QuestPDF.Infrastructure;
 
 Encoding.RegisterProvider(CodePagesEncodingProvider.Instance);
+QuestPDF.Settings.License = LicenseType.Community;
 
 var builder = WebApplication.CreateBuilder(args);
 

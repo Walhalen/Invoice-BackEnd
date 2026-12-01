@@ -54,6 +54,10 @@
             "Microsoft.EntityFrameworkCore.SqlServer": {
               "target": "Package",
               "version": "[8.0.10, )"
+            },
+            "QuestPDF": {
+              "target": "Package",
+              "version": "[2026.9.2, )"
             }
           },
           "imports": [

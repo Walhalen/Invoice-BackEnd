@@ -9,10 +9,11 @@ public class
     CorrectProductQuantityHandler : IRequestHandler<CorrectProductQuantityRequest, CorrectProductQuantityResult>
 {
     // Purchase/Sale are only ever written by the invoice flows, never by a manual correction.
+    // Return is only ever written by CreateCreditNoteHandler — a manual correction must never
+    // decrease stock under that reason without a CreditNoteItem to back it.
     private static readonly StockMovementReason[] AllowedReasons =
     {
         StockMovementReason.Adjustment,
-        StockMovementReason.Return,
         StockMovementReason.WriteOff
     };
 

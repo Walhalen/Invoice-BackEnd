@@ -1,0 +1,11 @@
+namespace Domain.Features.Products.DtoS;
+
+public record ProductStockMovementDto(
+    int Id,
+    DateTime MovementDate,
+    string Reason,
+    decimal QuantityChange,
+    decimal? BalanceAfter,
+    string? Note,
+    string? InvoiceNumber,
+    string? CreditNoteNumber);

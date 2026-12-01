@@ -16,6 +16,10 @@ public class AppDbContext : DbContext
     public DbSet<StockMovement> StockMovements => Set<StockMovement>();
     public DbSet<CreditNote> CreditNotes => Set<CreditNote>();
     public DbSet<CreditNoteItem> CreditNoteItems => Set<CreditNoteItem>();
+    public DbSet<Customer> Customers => Set<Customer>();
+    public DbSet<CompanyProfile> CompanyProfiles => Set<CompanyProfile>();
+    public DbSet<OutgoingInvoice> OutgoingInvoices => Set<OutgoingInvoice>();
+    public DbSet<OutgoingInvoiceItem> OutgoingInvoiceItems => Set<OutgoingInvoiceItem>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
