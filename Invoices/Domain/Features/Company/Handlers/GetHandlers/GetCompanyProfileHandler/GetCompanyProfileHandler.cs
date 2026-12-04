@@ -32,6 +32,7 @@ public class GetCompanyProfileHandler : IRequestHandler<GetCompanyProfileRequest
             profile.BankName,
             profile.BankBic,
             profile.BankIban,
+            profile.BankIbanEur,
             profile.NextInvoiceNumber);
     }
 }

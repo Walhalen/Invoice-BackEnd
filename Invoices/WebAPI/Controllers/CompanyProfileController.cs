@@ -34,7 +34,7 @@ public class CompanyProfileController : ControllerBase
     {
         var profile = await _mediator.Send(new UpdateCompanyProfileRequest(
             dto.Name, dto.Eik, dto.VatNumber, dto.City, dto.Address, dto.Mol,
-            dto.BankName, dto.BankBic, dto.BankIban, dto.NextInvoiceNumber));
+            dto.BankName, dto.BankBic, dto.BankIban, dto.BankIbanEur, dto.NextInvoiceNumber));
 
         return Ok(profile);
     }

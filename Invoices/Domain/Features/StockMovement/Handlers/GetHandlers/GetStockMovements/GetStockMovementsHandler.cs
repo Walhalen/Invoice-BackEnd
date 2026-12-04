@@ -20,7 +20,11 @@ public class GetStockMovementsHandler : IRequestHandler<GetStockMovementsRequest
         var query = _db.StockMovements
             .Include(m => m.Product)
             .Include(m => m.InvoiceItem)
-            .ThenInclude(item => item!.Invoice)
+                .ThenInclude(item => item!.Invoice)
+            .Include(m => m.CreditNoteItem)
+                .ThenInclude(item => item!.CreditNote)
+            .Include(m => m.OutgoingInvoiceItem)
+                .ThenInclude(item => item!.OutgoingInvoice)
             .AsQueryable();
 
         if (!string.IsNullOrWhiteSpace(request.ProductName))
@@ -47,16 +51,22 @@ public class GetStockMovementsHandler : IRequestHandler<GetStockMovementsRequest
 
         return await query
             .OrderByDescending(m => m.MovementDate)
+            .ThenByDescending(m => m.Id)
             .Take(limit)
             .Select(m => new StockMovementRowDto(
+                m.Id,
+                m.ProductId,
                 m.MovementDate,
+                m.CreatedAt,
                 m.Product != null ? m.Product.Name : string.Empty,
                 m.Product != null ? m.Product.Code : string.Empty,
                 m.Reason.ToString(),
                 m.QuantityChange,
                 m.BalanceAfter,
                 m.Note,
-                m.InvoiceItem != null && m.InvoiceItem.Invoice != null ? m.InvoiceItem.Invoice.Number : null))
+                m.InvoiceItem != null && m.InvoiceItem.Invoice != null ? m.InvoiceItem.Invoice.Number : null,
+                m.CreditNoteItem != null && m.CreditNoteItem.CreditNote != null ? m.CreditNoteItem.CreditNote.Number : null,
+                m.OutgoingInvoiceItem != null && m.OutgoingInvoiceItem.OutgoingInvoice != null ? m.OutgoingInvoiceItem.OutgoingInvoice.Number : null))
             .ToListAsync(cancellationToken);
     }
 }

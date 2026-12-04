@@ -70,14 +70,25 @@ public static class OutgoingInvoicePdfBuilder
                             });
                             left.Item().PaddingTop(4).Text("Банкови реквизити:").SemiBold();
                             left.Item().Text($"{company.BankName}, BIC: {company.BankBic}");
-                            left.Item().Text($"IBAN: {company.BankIban} (BGN)");
+                            if (!string.IsNullOrWhiteSpace(company.BankIbanEur))
+                            {
+                                left.Item().Text($"IBAN (EUR): {company.BankIbanEur}");
+                                if (!string.IsNullOrWhiteSpace(company.BankIban))
+                                {
+                                    left.Item().Text($"IBAN (BGN): {company.BankIban}");
+                                }
+                            }
+                            else
+                            {
+                                left.Item().Text($"IBAN: {company.BankIban}");
+                            }
                         });
                         row.RelativeItem().Column(right =>
                         {
                             right.Item().Text(text =>
                             {
                                 text.Span("Словом: ").SemiBold();
-                                text.Span(BulgarianAmountInWordsConverter.Convert(CurrencyConversion.BgnToEur(invoice.GrossAmount)));
+                                text.Span(BulgarianAmountInWordsConverter.Convert(invoice.GrossAmount));
                             });
                             right.Item().PaddingTop(4).Text(text =>
                             {
@@ -171,8 +182,8 @@ public static class OutgoingInvoicePdfBuilder
                 header.Cell().Element(HeaderCell).Text("Име на стоката/услугата");
                 header.Cell().Element(HeaderCell).Text("Мярка");
                 header.Cell().Element(HeaderCell).AlignRight().Text("К-во");
-                header.Cell().Element(HeaderCell).AlignRight().Text("Ед. цена");
-                header.Cell().Element(HeaderCell).AlignRight().Text("Стойност");
+                header.Cell().Element(HeaderCell).AlignRight().Text("Ед. цена (€)");
+                header.Cell().Element(HeaderCell).AlignRight().Text("Стойност (€)");
             });
 
             foreach (var item in invoice.Items)
@@ -218,20 +229,22 @@ public static class OutgoingInvoicePdfBuilder
         });
     }
 
-    private static void SummaryRow(ColumnDescriptor column, string label, decimal amountBgn, bool bold = false)
+    // Invoice amounts are stored natively in EUR now — amountEur is the real
+    // figure, amountBgn is purely an informational reverse-conversion at the
+    // fixed accession peg for anyone still reconciling in leva.
+    private static void SummaryRow(ColumnDescriptor column, string label, decimal amountEur, bool bold = false)
     {
-        var amountEur = CurrencyConversion.BgnToEur(amountBgn);
+        var amountBgn = CurrencyConversion.EurToBgn(amountEur);
         column.Item().Row(row =>
         {
             row.RelativeItem(3);
             var labelText = row.RelativeItem(2).AlignRight().Text(label);
-            var bgnText = row.ConstantItem(90).AlignRight().Text($"BGN {amountBgn:0.00}");
-            var eurText = row.ConstantItem(90).AlignRight().Text($"{amountEur:0.00} EUR");
+            var eurText = row.ConstantItem(90).AlignRight().Text($"EUR {amountEur:0.00}");
+            var bgnText = row.ConstantItem(90).AlignRight().Text($"{amountBgn:0.00} BGN");
 
             if (bold)
             {
                 labelText.Bold();
-                bgnText.Bold();
                 eurText.Bold();
             }
         });

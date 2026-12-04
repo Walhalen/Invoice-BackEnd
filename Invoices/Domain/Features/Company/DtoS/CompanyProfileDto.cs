@@ -11,4 +11,5 @@ public record CompanyProfileDto(
     string? BankName,
     string? BankBic,
     string? BankIban,
+    string? BankIbanEur,
     int NextInvoiceNumber);

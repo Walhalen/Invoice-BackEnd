@@ -40,6 +40,9 @@ namespace Domain.Migrations
                     b.Property<string>("BankIban")
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<string>("BankIbanEur")
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<string>("BankName")
                         .HasColumnType("nvarchar(max)");
 

@@ -33,6 +33,7 @@ public class UpdateCompanyProfileHandler : IRequestHandler<UpdateCompanyProfileR
         profile.BankName = request.BankName;
         profile.BankBic = request.BankBic;
         profile.BankIban = request.BankIban;
+        profile.BankIbanEur = request.BankIbanEur;
         profile.NextInvoiceNumber = request.NextInvoiceNumber;
         profile.UpdatedAt = DateTime.UtcNow;
 
@@ -49,6 +50,7 @@ public class UpdateCompanyProfileHandler : IRequestHandler<UpdateCompanyProfileR
             profile.BankName,
             profile.BankBic,
             profile.BankIban,
+            profile.BankIbanEur,
             profile.NextInvoiceNumber);
     }
 }

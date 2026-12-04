@@ -13,4 +13,5 @@ public record UpdateCompanyProfileRequest(
     string? BankName,
     string? BankBic,
     string? BankIban,
+    string? BankIbanEur,
     int NextInvoiceNumber) : IRequest<CompanyProfileDto>;

@@ -3,6 +3,7 @@ using Domain.Features.OutgoingInvoices.DtoS;
 using Domain.Features.OutgoingInvoices.Handlers.GetHandlers.GetOutgoingInvoiceByIdHandler;
 using Domain.Features.OutgoingInvoices.Handlers.GetHandlers.GetOutgoingInvoicesHandler;
 using Domain.Features.OutgoingInvoices.Handlers.PostHandlers.CreateOutgoingInvoiceHandler;
+using Domain.Features.OutgoingInvoices.Handlers.PostHandlers.UpdateOutgoingInvoiceHandler;
 using Domain.Features.OutgoingInvoices.Services;
 using MediatR;
 using Microsoft.AspNetCore.Mvc;
@@ -80,5 +81,31 @@ public class OutgoingInvoicesController : ControllerBase
         }
 
         return Ok(new { id = result.OutgoingInvoiceId, number = result.Number });
+    }
+
+    [HttpPost("{id:int}")]
+    public async Task<IActionResult> Update(int id, [FromBody] UpdateOutgoingInvoiceDto dto)
+    {
+        var result = await _mediator.Send(new UpdateOutgoingInvoiceRequest(
+            id,
+            dto.CustomerId,
+            dto.IssueDate,
+            dto.TaxEventDate,
+            dto.PlaceOfTransaction,
+            dto.PaymentMethod,
+            dto.LegalBasis,
+            dto.Items));
+
+        if (!result.Found)
+        {
+            return NotFound();
+        }
+
+        if (!result.Success)
+        {
+            return BadRequest(result.Error);
+        }
+
+        return Ok();
     }
 }

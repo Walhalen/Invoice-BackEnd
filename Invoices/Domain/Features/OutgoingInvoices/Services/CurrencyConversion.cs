@@ -8,4 +8,6 @@ public static class CurrencyConversion
     public const decimal BgnPerEur = 1.95583m;
 
     public static decimal BgnToEur(decimal bgn) => Math.Round(bgn / BgnPerEur, 2, MidpointRounding.AwayFromZero);
+
+    public static decimal EurToBgn(decimal eur) => Math.Round(eur * BgnPerEur, 2, MidpointRounding.AwayFromZero);
 }

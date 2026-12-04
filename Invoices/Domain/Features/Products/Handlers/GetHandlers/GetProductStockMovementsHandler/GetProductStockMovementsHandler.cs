@@ -21,17 +21,21 @@ public class GetProductStockMovementsHandler : IRequestHandler<GetProductStockMo
                 .ThenInclude(item => item!.Invoice)
             .Include(m => m.CreditNoteItem)
                 .ThenInclude(item => item!.CreditNote)
+            .Include(m => m.OutgoingInvoiceItem)
+                .ThenInclude(item => item!.OutgoingInvoice)
             .OrderByDescending(m => m.MovementDate)
             .ThenByDescending(m => m.Id)
             .Select(m => new ProductStockMovementDto(
                 m.Id,
                 m.MovementDate,
+                m.CreatedAt,
                 m.Reason.ToString(),
                 m.QuantityChange,
                 m.BalanceAfter,
                 m.Note,
                 m.InvoiceItem != null && m.InvoiceItem.Invoice != null ? m.InvoiceItem.Invoice.Number : null,
-                m.CreditNoteItem != null && m.CreditNoteItem.CreditNote != null ? m.CreditNoteItem.CreditNote.Number : null))
+                m.CreditNoteItem != null && m.CreditNoteItem.CreditNote != null ? m.CreditNoteItem.CreditNote.Number : null,
+                m.OutgoingInvoiceItem != null && m.OutgoingInvoiceItem.OutgoingInvoice != null ? m.OutgoingInvoiceItem.OutgoingInvoice.Number : null))
             .ToListAsync(cancellationToken);
     }
 }
